@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <!-- Unapproved Accounts -->
+    <div class="col-md-6 mb-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3">Pending Account Approvals</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Acc No.</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for acc in pending_accounts %}
+                        <tr>
+                            <td>{{ acc[0] }}</td>
+                            <td>{{ acc[1] }}</td>
+                            <td><span class="badge bg-secondary">{{ acc[2] }}</span></td>
+                            <td>
+                                <a href="/manager/approve_acc/{{ acc[0] }}" class="btn btn-success btn-sm fw-bold">Approve</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="4" class="text-center text-muted">No pending approvals.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Requests -->
+    <div class="col-md-6 mb-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3">Loan Requests Management</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Loan ID</th>
+                            <th>Acc No.</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for loan in loans %}
+                        <tr>
+                            <td>#{{ loan[0] }}</td>
+                            <td>{{ loan[1] }}</td>
+                            <td class="fw-bold">${{ loan[2] }}</td>
+                            <td>
+                                {% if loan[3] == 'PENDING' %}
+                                    <span class="badge bg-warning text-dark">PENDING</span>
+                                {% elif loan[3] == 'APPROVED' %}
+                                    <span class="badge bg-success">APPROVED</span>
+                                {% else %}
+                                    <span class="badge bg-danger">REJECTED</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if loan[3] == 'PENDING' %}
+                                    <a href="/manager/process_loan/{{ loan[0] }}/approve" class="btn btn-success btn-sm">Approve</a>
+                                    <a href="/manager/process_loan/{{ loan[0] }}/reject" class="btn btn-danger btn-sm">Reject</a>
+                                {% else %}
+                                    <span class="text-muted">Processed</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">No loan requests.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

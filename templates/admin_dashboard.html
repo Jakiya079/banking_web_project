@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <!-- Header Title -->
+    <div class="col-12 mb-4 text-center">
+        <h2 class="text-primary fw-bold">=== Central Admin Operations Dashboard ===</h2>
+    </div>
+
+    <!-- 5. Bank Vault Liquidity Report & Overview -->
+    <div class="col-md-6 mb-4">
+        <div class="card bg-dark text-white p-4 shadow-sm border-0 h-100">
+            <h5 class="text-warning mb-3">🏦 Bank Vault Liquidity Report</h5>
+            <h2 class="display-6 fw-bold text-success">${{ "%.2f"|format(total_bal) }}</h2>
+            <p class="text-muted mb-0">Total Central Liquidity & Fund Available across all bank accounts.</p>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card bg-primary text-white p-4 shadow-sm border-0 h-100">
+            <h5 class="text-light mb-3">👥 Total Registered Users</h5>
+            <h2 class="display-6 fw-bold">{{ total_cust }} Users</h2>
+            <p class="text-white-50 mb-0">Includes Customers, Tellers, Managers, and Admins.</p>
+        </div>
+    </div>
+
+    <!-- 1. Register New Employee / User -->
+    <div class="col-12 mb-4">
+        <div class="card p-4 shadow-sm border-0 bg-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h5 class="m-0 text-dark fw-bold">1. Register New Employee / User</h5>
+                    <small class="text-muted">Create a new Customer, Teller, Manager or Admin account directly.</small>
+                </div>
+                <a href="/register" class="btn btn-success fw-bold px-4">+ Register New User</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2, 3 & 4. View All Registered Users, Freeze/Unfreeze & Delete Account -->
+    <div class="col-12 mb-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3">2. View All Registered Users</h4>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Acc No.</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Balance</th>
+                            <th>Account Status</th>
+                            <th>Approval Status</th>
+                            <th>Actions (3. Freeze / 4. Delete)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usr in users %}
+                        <tr>
+                            <td>#{{ usr[0] }}</td>
+                            <td>{{ usr[1] }}</td>
+                            <td><span class="badge bg-info text-dark">{{ usr[2] }}</span></td>
+                            <td class="fw-bold">${{ "%.2f"|format(usr[3]) }}</td>
+                            <td>
+                                {% if usr[4] == 1 %}
+                                    <span class="badge bg-success">Active</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Frozen</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if usr[5] == 1 %}
+                                    <span class="badge bg-success">Approved</span>
+                                {% else %}
+                                    <a href="/admin/approve_acc/{{ usr[0] }}" class="btn btn-warning btn-sm">Approve</a>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <!-- 3. Freeze / Unfreeze User Account -->
+                                {% if usr[4] == 1 %}
+                                    <a href="/admin/toggle_freeze/{{ usr[0] }}" class="btn btn-secondary btn-sm fw-bold">Freeze</a>
+                                {% else %}
+                                    <a href="/admin/toggle_freeze/{{ usr[0] }}" class="btn btn-success btn-sm fw-bold">Unfreeze</a>
+                                {% endif %}
+
+                                <!-- 4. Delete Customer User Account -->
+                                <a href="/admin/delete_user/{{ usr[0] }}" class="btn btn-danger btn-sm fw-bold" onclick="return confirm('Are you sure you want to delete account #{{ usr[0] }}?')">Delete</a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="7" class="text-center text-muted">No registered users found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

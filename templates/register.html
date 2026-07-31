@@ -1,0 +1,59 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 p-4">
+            <h2 class="text-primary text-center mb-4">Register Account</h2>
+
+            <!-- Flash Messages -->
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                            {{ message }}
+                            <button type="type" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <form action="/register" method="POST">
+                <!-- Email Address -->
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Email Address</label>
+                    <input type="email" name="email" class="form-control" placeholder="user@bank.com" required>
+                </div>
+
+                <!-- Select Role (Manager, Teller, Admin, Customer) -->
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Select Role</label>
+                    <select name="role" class="form-select" required>
+                        <option value="Customer" selected>Customer</option>
+                        <option value="Teller">Teller</option>
+                        <option value="Manager">Manager</option>
+                        <option value="Admin">Admin</option>
+                    </select>
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-3">
+                    <label class="form-label font-weight-bold">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="••••••••" required>
+                </div>
+
+                <button type="submit" class="btn btn-success w-100 fw-bold">Register</button>
+            </form>
+
+            <div class="text-center mt-3">
+                <p>Already have an account? <a href="/login">Login here</a></p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

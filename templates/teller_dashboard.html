@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row">
+    <!-- Header Title -->
+    <div class="col-12 mb-4 text-center">
+        <h2 class="text-primary fw-bold">=== Bank Teller Operations Dashboard ===</h2>
+    </div>
+
+    <!-- Vault Balance Card -->
+    <div class="col-md-4 mb-4">
+        <div class="card bg-dark text-white p-4 shadow-sm border-0 h-100">
+            <h5 class="text-warning mb-2"> Vault Total Balance</h5>
+            <h2 class="display-6 fw-bold text-success">${{ "%.2f"|format(total_bal) }}</h2>
+            <small class="text-muted">Total customer funds managed by bank</small>
+        </div>
+    </div>
+
+    <!-- Lookup Customer Account -->
+    <div class="col-md-8 mb-4">
+        <div class="card p-4 shadow-sm border-0 h-100">
+            <h5 class="text-primary mb-3">🔍 Lookup Customer Account</h5>
+            <form action="/teller/search" method="POST" class="row g-2">
+                <div class="col-8">
+                    <input type="text" name="acc_num" class="form-control" placeholder="Enter Customer Acc No. (e.g. 140346)" required>
+                </div>
+                <div class="col-4">
+                    <button type="submit" class="btn btn-primary w-100 fw-bold">Search</button>
+                </div>
+            </form>
+
+            {% if searched_user %}
+            <div class="mt-3 p-3 bg-light rounded border">
+                <h6 class="mb-1 text-dark"><strong>Acc No:</strong> #{{ searched_user[0] }}</h6>
+                <p class="mb-1"><strong>Email:</strong> {{ searched_user[1] }}</p>
+                <p class="mb-1"><strong>Balance:</strong> ${{ "%.2f"|format(searched_user[2]) }}</p>
+                <p class="mb-0"><strong>Status:</strong> 
+                    {% if searched_user[3] == 1 %}
+                        <span class="badge bg-success">Active</span>
+                    {% else %}
+                        <span class="badge bg-danger">Frozen / Inactive</span>
+                    {% endif %}
+                </p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Counter Cash Transaction Form -->
+    <div class="col-12 mb-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h4 class="text-primary mb-3">💵 Counter Cash Transaction</h4>
+            <form action="/teller/transaction" method="POST">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Target Acc No.</label>
+                        <input type="text" name="target_acc" class="form-control" placeholder="140346" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Operation</label>
+                        <select name="action_type" class="form-select" required>
+                            <option value="deposit">Deposit Cash</option>
+                            <option value="withdraw">Withdraw Cash</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Amount ($)</label>
+                        <input type="number" step="0.01" name="amount" class="form-control" placeholder="0.00" required>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label fw-bold">Customer PIN (Withdrawal)</label>
+                        <input type="password" name="pin" class="form-control" placeholder="****">
+                    </div>
+                    <div class="col-12 mt-3">
+                        <button type="submit" class="btn btn-success fw-bold px-4">Execute Counter Transaction</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Recent Counter Transactions Table -->
+    <div class="col-12 mb-4">
+        <div class="card p-4 shadow-sm border-0">
+            <h5 class="text-primary mb-3">📋 Recent Counter Transactions</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle border">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Acc No.</th>
+                            <th>Operation</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for row in transactions %}
+                        <tr>
+                            <td>{{ row[0] }}</td>
+                            <td>#{{ row[1] }}</td>
+                            <td><span class="badge bg-info text-dark">{{ row[2] }}</span></td>
+                            <td class="fw-bold">${{ "%.2f"|format(row[3]) }}</td>
+                            <td><span class="badge bg-success">{{ row[4] }}</span></td>
+                        </tr>
+                        {% else %}
+                        <tr><td colspan="5" class="text-center text-muted">No recent counter transactions found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
